@@ -2,7 +2,8 @@
 #include "ADCfft.h"
 
 alignas(32) static uint16_t adc1DmaBuffer[DMA_WORDS_PER_ADC];
-static volatile uint8_t flags;
+static volatile  uint16_t Buffers[2][SAMPLES];
+static volatile uint8_t flag;
 static volatile uint32_t adc1HalfCallbacks, adc1FullCallbacks;
 
 static void invalidateDmaCache(uint16_t *buffer, uint16_t offset, uint16_t count)
@@ -30,13 +31,27 @@ void startDMA(ADC_HandleTypeDef *hadc)
 	  }
 }
 
+void rebuf(uint16_t *DmaBuffer)
+{
+		uint16_t Index =  0; // poč. index  vzorku v DMA bufferu,
+	      for (int i = 0; i<SAMPLES ; i++)
+	      {                                   //na konci cyklu for evenIndex = evenIndex+2;
+
+	            		      Buffers[0][i] = DmaBuffer[Index];
+	            		      Index++;
+	            		      Buffers[1][i] = DmaBuffer[Index];
+	            		      Index++;
+	      }
+}
+
 extern "C" void HAL_ADC_ConvHalfCpltCallback(ADC_HandleTypeDef *hadc)
 {
   if (hadc->Instance == ADC1)
   {
-      invalidateDmaCache(adc1DmaBuffer, 0, DMA_WORDS_PER_ADC / 2);
+      invalidateDmaCache(adc1DmaBuffer, 0, DMA_HALF_WORDS);
       adc1HalfCallbacks++;
-      flags = 1;
+      flag = 1;
+      rebuf(adc1DmaBuffer);
   }
 }
 
@@ -45,18 +60,20 @@ extern "C" void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef *hadc)
 
 	  if (hadc->Instance == ADC1)
 	  {
-	      invalidateDmaCache(adc1DmaBuffer, DMA_WORDS_PER_ADC / 2, DMA_WORDS_PER_ADC / 2);
+	      invalidateDmaCache(adc1DmaBuffer, DMA_HALF_WORDS, DMA_HALF_WORDS);
 	      adc1FullCallbacks++;
-	      flags = 2;
-
+	      flag = 2;
+	      rebuf(&adc1DmaBuffer[DMA_HALF_WORDS]);
 	}
 }
 
-void DMAready(void)
+
+void readADCDMA()
 {
-	if (flags > 0)
+	if(flag > 0)
 	{
-			printf("%ld\n",adc1HalfCallbacks);
-			flags=0;
+		//invalidateDmaCacheFlag(flag);//zahodí cache pro dmabuffer, náležící flag
+			    flag = 0; // vynuluje flag pro dalsi mereni
+
 	}
 }

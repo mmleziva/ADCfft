@@ -55,7 +55,6 @@ extern "C" {
 /* Exported functions prototypes ---------------------------------------------*/
 void Error_Handler(void);
 
-
 /* USER CODE BEGIN EFP */
 
 /* USER CODE END EFP */
@@ -63,7 +62,7 @@ void Error_Handler(void);
 /* Private defines -----------------------------------------------------------*/
 
 /* USER CODE BEGIN Private defines */
-#define DMA_WORDS_PER_ADC 64
+
 /* USER CODE END Private defines */
 
 #ifdef __cplusplus

@@ -6,9 +6,12 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-
+#define SAMPLES  16
+#define CHANNELS_PER_ADC  2
+#define DMA_HALF_WORDS  (SAMPLES * CHANNELS_PER_ADC)
+#define DMA_WORDS_PER_ADC (DMA_HALF_WORDS * 2)
 void startDMA(ADC_HandleTypeDef *hadc);
-void DMAready(void);
+void readADCDMA();
 
 #ifdef __cplusplus
 }
